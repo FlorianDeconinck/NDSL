@@ -42,10 +42,11 @@ class Debugger:
     # Configuration
     stencils_or_class: list[str] = dataclasses.field(default_factory=list)
     track_parameter_by_name: list[str] = dataclasses.field(default_factory=list)
-    save_compute_domain_only: bool = False
+    compute_domain_only: bool = False
     dir_name: str = "./"
     save_all: bool = False
     save_from: DebuggerStartFrom = dataclasses.field(default_factory=DebuggerStartFrom)
+    nan_checker: bool = False
 
     # Runtime data
     rank: int = -1
@@ -59,7 +60,7 @@ class Debugger:
 
     def _to_xarray(self, data: Any, name: str | None) -> xr.DataArray:
         if isinstance(data, Quantity):
-            if self.save_compute_domain_only:
+            if self.compute_domain_only:
                 mem = data.field
                 shp = data.field.shape
             else:
@@ -102,26 +103,14 @@ class Debugger:
 
             self.track_parameter_count[name] += 1
 
-    def save_as_dataset(self, data_as_dict: dict, savename: str, is_in: bool) -> None:
-        """Save dictionary of data to NetCDF
-
-        Note: Unknown types in the dictionary won't be saved.
-        """
-        self.track_data(data_as_dict, savename, is_in)
-
-        if is_in:
-            self.save_from.record(savename)
-
-        if savename not in self.stencils_or_class and not self.save_all:
-            return
-
-        call_count = self.calls_count.setdefault(savename, 0)
-        if not is_in:
-            self.calls_count[savename] += 1
-
-        if not self.save_from.can_run():
-            return
-
+    def _save_on_disk(
+        self,
+        data_as_dict: dict,
+        savename: str,
+        call_count: int,
+        is_in: bool,
+    ) -> None:
+        """Save data on disk as NetCDF"""
         data_arrays = {}
         for name, data in data_as_dict.items():
             if data is None:
@@ -143,4 +132,49 @@ class Debugger:
             xr.Dataset(data_arrays).to_netcdf(path)
         except ValueError as e:
             ndsl_log.error(f"[DebugInfo] Failure to save {savename}: {e}")
+
+    def save_as_dataset(self, data_as_dict: dict, savename: str, is_in: bool) -> None:
+        """Save dictionary of data to NetCDF
+
+        Note: Unknown types in the dictionary won't be saved.
+        """
+        self.track_data(data_as_dict, savename, is_in)
+
+        if is_in:
+            self.save_from.record(savename)
+
+        if savename not in self.stencils_or_class and not self.save_all:
+            return
+
+        call_count = self.calls_count.setdefault(savename, 0)
+        if not is_in:
+            self.calls_count[savename] += 1
+
+        if not self.save_from.can_run():
+            return
+
+        self._save_on_disk(data_as_dict, savename, call_count, is_in)
+
         self.step += 1
+
+    def check_nan(self, data_as_dict: dict, savename: str) -> None:
+        """Check all fields of a stencil call for NaN values.
+
+        If any NaN is found, log the call index and name of the stencil.
+        Controlled by the ``nan_checker`` option.
+        """
+        if not self.nan_checker:
+            return
+
+        for name, data in data_as_dict.items():
+            if isinstance(data, Quantity):
+                arr = data.field if self.compute_domain_only else data[:]
+            elif hasattr(data, "shape") and hasattr(data, "dtype"):
+                arr = data
+            else:
+                continue
+            if arr.dtype.kind == "f" and bool((arr != arr).any()):
+                self._save_on_disk(data_as_dict, f"NaN_{savename}", 0, False)
+                raise RuntimeError(
+                    f"[Debugger] NaN detected in field '{name}' in '{savename}'\n" ""
+                )
