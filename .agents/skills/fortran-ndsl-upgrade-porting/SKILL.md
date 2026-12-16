@@ -32,14 +32,14 @@ porting and correction in an existing port.
 
 ## Working principles
 
-- Preserve unrelated changes and respect the user's permitted files and 
+- Preserve unrelated changes and respect the user's permitted files and
   repositories.
 - Use existing tests and reference datasets first. Do not create new TRANSLATE
   tests unless requested or agreed upon.
 - Treat the specified Fortran version as the behavioral reference. Do not
   silently fix its physics or algorithms while claiming translation parity.
   Separate intentional improvements from reference-compatible changes.
-- Prefer small, independently validated changes over broad rewrites.  
+- Prefer small, independently validated changes over broad rewrites.
 - Do not weaken validation thresholds or omit failing outputs to obtain a pass.
 - Do not modify installed dependencies or bypass runtime guards to hide a design
   mismatch. Use documented testing/interoperability APIs.
@@ -184,7 +184,7 @@ setup means any fields it normally initializes must be supplied explicitly.
 
 ## New Implementations in DSL against Fortran reference
 
-The Fortran reference file is the single source of truth. 
+The Fortran reference file is the single source of truth.
 Read the relevant subroutine in the reference
 end to end.
 
@@ -195,7 +195,7 @@ end to end.
 3. A stencil that exists but is never called (or writes to a field nobody
    reads) can hide a real bug — trace the consumer of every output.
 4. Check which code path is exercised. Demand a configuration
-   or a namelist from the user. When unclear, request information which 
+   or a namelist from the user. When unclear, request information which
    configuration is being run from the user.
 
 
@@ -241,18 +241,18 @@ end to end.
   with `iec+1` / `jec+1` and `_exclude_tile_edges`.
 - Carry over scientific or implementation comments from the Fortran if they are
   relevant.
-- Do not use `_external_` for constants that come from the configuration 
+- Do not use `_external_` for constants that come from the configuration
   or namelist; use stencil arguments instead. `_external_` is for constants
   that are truly external to the model (e.g. a physical constant like `pi`).
 
 ## Verification without running (tests forbidden in some sessions)
 
-- In a first step, verify the validity of the implementation by running a 
-  "smoke test": Write a test-file under `tests/implementation` that 
+- In a first step, verify the validity of the implementation by running a
+  "smoke test": Write a test-file under `tests/implementation` that
   instantiates the newly written class, generates a state and locals and passes
-  them in. In this first step, we are not concerned with the correctness of the 
-  implementation, but only with the fact that it runs without errors. If this 
-  test fails, you have a bug in your implementation and you need to fix it 
+  them in. In this first step, we are not concerned with the correctness of the
+  implementation, but only with the fact that it runs without errors. If this
+  test fails, you have a bug in your implementation and you need to fix it
   before proceeding.
 - `python3 -c "import ast; ast.parse(...)"` is static analysis, allowed; it
   only catches syntax errors, not stencil-lowering failures.
@@ -263,9 +263,9 @@ end to end.
   `fortran_port__<short_topic>.md`for every behavioral change,
   with line numbers from the reference file. Structure this file with a table
   containing the columns `Content`, `Fortran line`, `Fortran File`, `DSL line`,
-  `DSL File`, and `Notes`. The `Content` column should describe the part of 
-  the code, while the `Fortran line` and `DSL line` columns should indicate the 
-  corresponding line numbers in the Fortran and DSL files and their filenames, 
+  `DSL File`, and `Notes`. The `Content` column should describe the part of
+  the code, while the `Fortran line` and `DSL line` columns should indicate the
+  corresponding line numbers in the Fortran and DSL files and their filenames,
   respectively. The `Notes` column can be used for any additional comments or
    explanations regarding the porting process.
 
