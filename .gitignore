@@ -175,5 +175,7 @@ _dacegraphs
 # VSCode
 .devcontainer/
 
-# Agentic and genAI
+## Agentic and genAI
 .USER_AGENTS.md
+# Mistral AI
+.vibe/
