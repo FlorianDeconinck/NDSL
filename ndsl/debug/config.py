@@ -5,6 +5,7 @@ When loading, the configuration will be searched in the global environment varia
 `NDSL_DEBUG_CONFIG`. Configuration is a yaml file of the shape
 
 ```yaml
+enabled: True
 control:
     compute_domain_only: False
     execute_only_on_rank: -1
@@ -32,6 +33,8 @@ catch:
         - fields: [delp, u]
           catch: my_module.catch_bad_delp_and_u_combination
 ```
+
+Set `enabled: False` to disable the debugger without removing the configuration file.
 """
 
 import os
@@ -59,6 +62,9 @@ def _set_debugger_from_config() -> Debugger | None:
         config_dict = yaml.load(file.read(), Loader=yaml.SafeLoader)
 
     debugger = Debugger(rank=MPIComm().Get_rank(), **config_dict)
+    if not debugger.enabled:
+        ndsl_log.info("[NDSL Debugger] Disabled by configuration")
+        return None
     ndsl_log.info("[NDSL Debugger] On")
     ndsl_log.info(f"[NDSL Debugger] Config:\n{config_dict}")
     return debugger

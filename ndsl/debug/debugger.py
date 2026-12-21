@@ -198,6 +198,9 @@ class Debugger:
     """
 
     # Configuration
+    enabled: bool = True
+    """Master on/off switch for the debugger. When False, the debugger is treated as not configured."""
+
     control: ControlConfig = dataclasses.field(default_factory=ControlConfig)
     """Options for controlling when and where the debugger runs."""
 
