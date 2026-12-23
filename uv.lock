@@ -676,7 +676,7 @@ wheels = [
 [[package]]
 name = "dace"
 version = "2.0.0b2"
-source = { git = "https://github.com/romanc/dace.git?rev=65615ef2ff8682b720bdc12299f6b9aef0809efc#65615ef2ff8682b720bdc12299f6b9aef0809efc" }
+source = { git = "https://github.com/FlorianDeconinck/dace.git?rev=0ee8c242edd4f43bcc030ee17f94bc34966b86ea#0ee8c242edd4f43bcc030ee17f94bc34966b86ea" }
 dependencies = [
     { name = "astunparse" },
     { name = "click" },
@@ -1754,7 +1754,7 @@ requires-dist = [
     { name = "cftime" },
     { name = "cupy-cuda12x", marker = "extra == 'cuda12'", specifier = ">=12.0" },
     { name = "cupy-cuda13x", marker = "extra == 'cuda13'", specifier = ">=14.0" },
-    { name = "dace", git = "https://github.com/romanc/dace.git?rev=65615ef2ff8682b720bdc12299f6b9aef0809efc" },
+    { name = "dace", git = "https://github.com/FlorianDeconinck/dace.git?rev=0ee8c242edd4f43bcc030ee17f94bc34966b86ea" },
     { name = "dacite" },
     { name = "dask" },
     { name = "f90nml", specifier = ">=1.1.0" },
